@@ -152,21 +152,56 @@ def notes_get(id, token, v):
 
 
 def photos_get_all(id, token, v):
-    data = {"owner_id": id,
+    offset = 0
+    requests_all = []
+    while True:
+        request = requests.post(f"{api_url}photos.getAll", data={
+            "owner_id": id,
             "extended": 1,
             "offset": 0,
             "count": 200,
             "photo_sizes": 1,
-            "no_service_albums": 0}
-    photos = [{"photos": make_request("photos.getAll", data, 200, token, v)}]
-    time.sleep(time_wait)
-    data = {"owner_id": id,
-            "count": 100,
-            "offset": 0,
-            "need_likes": 1}
-    comments = [{"comments_user": make_request("photos.getAllComments", data, 100, token, v)}]
+            "no_service_albums": 0,
+            "access_token": token,
+            "v": v}).json()
 
-    return photos + comments
+        logging.info(f"Received photos.getAll request. Offset: {offset}")
+        logging.debug(request)
+
+        if "response" in request and len(request["response"]["items"]) > 0:
+            for item in request["response"]["items"]:
+                if item["comments"]["count"] > 0:
+                    comment_offset = 0
+                    request_all_comments = []
+                    while True:
+                        comment_request = requests.post(f"{api_url}photo.getComments", data={
+                            "owner_id": id,
+                            "photo_id": item["id"],
+                            "offset": comment_offset,
+                            "count": 100,
+                            "access_token": token,
+                            "v": v}).json()
+                        if "response" in comment_request and len(comment_request["response"]["items"]) > 0:
+                            request_all_comments.extend(iter(comment_request["response"]["items"]))
+                            logging.debug(comment_request["response"]["items"])
+                            comment_offset += 100
+                            time.sleep(time_wait)
+                        else:
+                            time.sleep(time_wait)
+                            break
+                    item["comments_user"] = []
+                    item["comments_user"].append(request_all_comments)
+                    logging.info(f"comments for {item['id']} are parsed")
+                else:
+                    logging.info(f"comments for {item['id']} are empty. passing this item...")
+            requests_all.extend(iter(request["response"]["items"]))
+            offset += 200
+            time.sleep(time_wait)
+        else:
+            logging.info(f"photos_get parsing ended")
+            time.sleep(time_wait)
+            break
+    return requests_all
 
 
 def stories_get(id, token, v):
