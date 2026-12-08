@@ -18,7 +18,7 @@ VKExport позволяет экспортировать данные в фай�
 * Друзей <kbd>[friends.get](https://vk.com/dev/friends.get)</kbd>
 * Подарков <kbd>[gifts.get](https://vk.com/dev/gifts.get)</kbd>
 * Заметок <kbd>[notes.get](https://vk.com/dev/notes.get)</kbd>
-* Фотографий <kbd>[photos.get](https://vk.com/dev/photos.get)</kbd>
+* Фотографий <kbd>[photos.getAll](https://vk.com/dev/photos.getAll)</kbd>
 * Историй <kbd>[stories.get](https://vk.com/dev/stories.get)</kbd>
 * Видео <kbd>[video.get](https://vk.com/dev/video.get)</kbd>
 * Подписчиков <kbd>[users.getFollowers](https://vk.com/dev/users.getFollowers)</kbd>
@@ -26,7 +26,7 @@ VKExport позволяет экспортировать данные в фай�
 * Маркета (магазина) <kbd>[market.get](https://vk.com/dev/market.get)</kbd>
 * Постов на стене <kbd>[wall.get](https://vk.com/dev/wall.get)</kbd>
 * Сообщений <kbd>[messages.getById](https://vk.com/dev/messages.getById)</kbd>
-* Комментарии под фото </kbd>[photos.getAllComments](https://vk.com/dev/photos.getAllComments)</kbd>
+* Комментарии под фото <kbd>[photos.getAllComments](https://vk.com/dev/photos.getAllComments)</kbd>
 
 ## ⚙️ Использование
 1) Скачайте скрипт
@@ -51,16 +51,19 @@ options:
 ```
 
 ### 📍 Аргументы
-`id` — идентификатор или домен страницы (например, `1`, `id1` или `durov`)
+`id` — идентификатор или домен страницы (например, `1`, `id1` или `durov`). Домен разрешается через VK API; для сообщества используется отрицательный ID.
 
-`-a, --apiver` — версия API VK, например `5.82`. Default: `5.82`
+`-a, --api` — версия API VK. По умолчанию: `5.82`.
 
 `-sf, --singlefile` - Сохранение результата в одном файле. По умолчанию, каждый метод сохраняется в отдельный файл
 
 `-v, --verbose` — Показать подробности
 
 ### Настройка разделов парсинга
-Скопируйте `.env.example` в `.env`. Укажите токен VK API в `VK_TOKEN=...` и задайте для каждого метода `True` (включить) или `False` (отключить). Например, чтобы парсить только фотографии и стену, оставьте `PARSE_PHOTOS_GET_ALL=True` и `PARSE_WALL_GET=True`, а остальные значения переключите на `False`. Файл `.env` содержит секретный токен и не должен публиковаться.
+Скопируйте `.env.example` в `.env`. Укажите токен VK API в `VK_TOKEN=...` и задайте для каждого метода `True` (включить) или `False` (отключить). Например, чтобы парсить только фотографии и стену, оставьте `PARSE_PHOTOS_GET_ALL=True` и `PARSE_WALL_GET=True`, а остальные значения переключите на `False`. Файл `.env` содержит секретный токен и не должен публиковаться. В `.env.example` все методы включены; если переменная `PARSE_...` не указана в `.env` или окружении, метод выключен. Допустимы только точные значения `True` и `False`; переменные окружения имеют приоритет.
+
+### 📦 Файлы результата
+Без `-sf` скрипт создает каталог `export<id>_<timestamp>` с файлами `<тип>_<id>.json`. Каждый файл содержит ID страницы, время начала и завершения обработки и данные соответствующего раздела. С `-sf` создается файл `export<id>_<timestamp>.json` со всеми включенными разделами и временными метками.
 
 ## 🔌 Получение API токена
 
@@ -105,7 +108,7 @@ VKExport allows you to export data in JSON file from personal or other VK pages
 * Friends <kbd>[friends.get](https://vk.com/dev/friends.get)</kbd>
 * Gifts <kbd>[gifts.get](https://vk.com/dev/gifts.get)</kbd>
 * Notes <kbd>[notes.get](https://vk.com/dev/notes.get)</kbd>
-* Photos <kbd>[photos.get](https://vk.com/dev/photos.get)</kbd>
+* Photos <kbd>[photos.getAll](https://vk.com/dev/photos.getAll)</kbd>
 * Stories <kbd>[stories.get](https://vk.com/dev/stories.get)</kbd>
 * Videos <kbd>[video.get](https://vk.com/dev/video.get)</kbd>
 * Followers <kbd>[users.getFollowers](https://vk.com/dev/users.getFollowers)</kbd>
@@ -113,7 +116,7 @@ VKExport allows you to export data in JSON file from personal or other VK pages
 * Market items <kbd>[market.get](https://vk.com/dev/market.get)</kbd>
 * Wall posts <kbd>[wall.get](https://vk.com/dev/wall.get)</kbd>
 * Messages <kbd>[messages.getById](https://vk.com/dev/messages.getById)</kbd>
-* Comments under photos </kbd>[photos.getAllComments](https://vk.com/dev/photos.getAllComments)</kbd>
+* Comments under photos <kbd>[photos.getAllComments](https://vk.com/dev/photos.getAllComments)</kbd>
 
 ## ⚙️ Usage
 1) Download script
@@ -131,29 +134,25 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  -c CUSTOM, --custom CUSTOM
-                        Parse custom methods
-  -b, --base            Parse basic info
-  -e, --extra           Parse basic + extra info
-  -f, --full            Parse full info
   -a API, --api API     API version
   -sf, --singlefile     Save result in single file
   -v, --verbose         Increase output verbosity
 ```
 
 ### 📍 Arguments
-`id` - ID or Page domain (e.g. `1`, `id1` or `durov`)
+`id` - ID or page domain (e.g. `1`, `id1` or `durov`). Domains are resolved through the VK API; community IDs are negative.
 
-`api APIVER, --apiver APIVER` - VK API Version, eg `5.82`
+`-a, --api API` - VK API version. Default: `5.82`.
 
 `-sf, --singlefile ` - Save result in single file. Each file for method by default.
-
-`-v, --verbose` — Показать подробности
 
 `-v, --verbose` - Increase output verbosity
 
 ### Parsing sections
-Copy `.env.example` to `.env`. Set the VK API token in `VK_TOKEN=...`, then set each method to `True` (enabled) or `False` (disabled). For example, set `PARSE_PHOTOS_GET_ALL=True` and `PARSE_WALL_GET=True` and all other entries to `False` to parse only photos and wall posts. Keep `.env` private because it contains your token.
+Copy `.env.example` to `.env`. Set the VK API token in `VK_TOKEN=...`, then set each method to `True` (enabled) or `False` (disabled). For example, set `PARSE_PHOTOS_GET_ALL=True` and `PARSE_WALL_GET=True` and all other entries to `False` to parse only photos and wall posts. Keep `.env` private because it contains your token. All methods are enabled in `.env.example`. If a `PARSE_...` variable is missing from both `.env` and the environment, that method is disabled. Only the exact values `True` and `False` are accepted; environment variables take precedence.
+
+### 📦 Output files
+Without `-sf`, the script creates an `export<id>_<timestamp>` directory with one `<type>_<id>.json` file per enabled method. Each file contains the page ID, parsing start and finish times, and that section’s data. With `-sf`, it creates `export<id>_<timestamp>.json` with all enabled sections and timestamps.
 
 ## 🔌 Getting VK API token
 
